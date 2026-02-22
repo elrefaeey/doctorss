@@ -34,7 +34,7 @@ const Index = () => {
             console.warn('Could not fetch platform settings:', err);
             return null; // Return null if settings fetch fails
           }),
-          getFeaturedArticles(4).catch(err => {
+          getFeaturedArticles(3).catch(err => {
             console.warn('Could not fetch featured articles:', err);
             return [];
           }),
@@ -299,7 +299,7 @@ const Index = () => {
             </div>
 
             {/* Articles Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {featuredArticles.map((article, index) => (
                 <motion.div
                   key={article.id}

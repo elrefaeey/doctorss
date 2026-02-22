@@ -357,7 +357,6 @@ const DoctorProfile = () => {
 
   return (
     <Layout>
-      <BackButton variant="floating" />
       <div className="container mx-auto px-4 py-8">
         {/* Profile Header */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-card rounded-2xl border border-border shadow-card p-6 md:p-8 mb-8">
@@ -539,15 +538,6 @@ const DoctorProfile = () => {
                               {startTime} - {endTime}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <Clock size={16} className="text-blue-600" />
-                            <span className="font-semibold text-slate-700">
-                              {language === 'ar' ? 'مدة الموعد:' : 'Session Duration:'}
-                            </span>
-                            <span className="text-slate-600 font-medium">
-                              {duration} {language === 'ar' ? 'دقيقة' : 'minutes'}
-                            </span>
-                          </div>
                         </div>
                       </div>
                     );
@@ -632,13 +622,13 @@ const DoctorProfile = () => {
                       <button
                         onClick={() => setCurrentPage(prev => Math.max(0, prev - 1))}
                         disabled={currentPage === 0}
-                        className={`absolute ${language === 'ar' ? 'right-0 md:-right-16' : 'left-0 md:-left-16'} top-1/2 -translate-y-1/2 z-10 w-12 h-12 md:w-14 md:h-14 rounded-full bg-white shadow-xl border-2 border-blue-500 flex items-center justify-center transition-all ${
+                        className={`absolute ${language === 'ar' ? 'right-0 md:-right-12' : 'left-0 md:-left-12'} top-1/2 -translate-y-1/2 z-10 w-10 h-10 md:w-12 md:h-12 rounded-lg bg-white shadow-lg border border-slate-300 flex items-center justify-center transition-all ${
                           currentPage === 0 
                             ? 'opacity-30 cursor-not-allowed' 
-                            : 'hover:bg-blue-50 hover:scale-110'
+                            : 'hover:bg-slate-50 hover:border-blue-500'
                         }`}
                       >
-                        <span className="text-blue-600 text-2xl font-bold">{language === 'ar' ? '→' : '←'}</span>
+                        <span className="text-slate-600 text-xl">{language === 'ar' ? '›' : '‹'}</span>
                       </button>
 
                       {/* Next Button */}
@@ -649,18 +639,18 @@ const DoctorProfile = () => {
                           setCurrentPage(prev => Math.min(maxPage, prev + 1));
                         }}
                         disabled={currentPage >= Math.ceil(generateDays().length / DAYS_PER_PAGE) - 1}
-                        className={`absolute ${language === 'ar' ? 'left-0 md:-left-16' : 'right-0 md:-right-16'} top-1/2 -translate-y-1/2 z-10 w-12 h-12 md:w-14 md:h-14 rounded-full bg-white shadow-xl border-2 border-blue-500 flex items-center justify-center transition-all ${
+                        className={`absolute ${language === 'ar' ? 'left-0 md:-left-12' : 'right-0 md:-right-12'} top-1/2 -translate-y-1/2 z-10 w-10 h-10 md:w-12 md:h-12 rounded-lg bg-white shadow-lg border border-slate-300 flex items-center justify-center transition-all ${
                           currentPage >= Math.ceil(generateDays().length / DAYS_PER_PAGE) - 1
                             ? 'opacity-30 cursor-not-allowed' 
-                            : 'hover:bg-blue-50 hover:scale-110'
+                            : 'hover:bg-slate-50 hover:border-blue-500'
                         }`}
                       >
-                        <span className="text-blue-600 text-2xl font-bold">{language === 'ar' ? '←' : '→'}</span>
+                        <span className="text-slate-600 text-xl">{language === 'ar' ? '‹' : '›'}</span>
                       </button>
 
-                      {/* Days Container */}
+                      {/* Days Container - Horizontal Scroll */}
                       <div className="px-2 md:px-0">
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                        <div className="flex gap-3 md:gap-4 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
                           {generateDays()
                             .slice(currentPage * DAYS_PER_PAGE, (currentPage + 1) * DAYS_PER_PAGE)
                             .map((day, index) => {
@@ -674,20 +664,20 @@ const DoctorProfile = () => {
                                   initial={{ opacity: 0, y: 20 }}
                                   animate={{ opacity: 1, y: 0 }}
                                   transition={{ delay: index * 0.1 }}
-                                  className="border-2 border-slate-200 rounded-2xl overflow-hidden bg-white shadow-lg hover:shadow-xl transition-shadow"
+                                  className="flex-shrink-0 w-[calc(100vw-2rem)] md:w-[320px] border border-slate-200 rounded-xl overflow-hidden bg-white shadow-md snap-center"
                                 >
                                   {/* Day Header */}
-                                  <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 md:p-5 text-center">
-                                    <div className="font-bold text-base md:text-lg">
+                                  <div className="bg-blue-600 text-white p-4 text-center">
+                                    <div className="font-bold text-base">
                                       {language === 'ar' ? day.dayNameAr : day.dayNameEn}
                                     </div>
-                                    <div className="text-sm md:text-base opacity-90 mt-1">
+                                    <div className="text-sm opacity-90 mt-1">
                                       {day.dayNumber}/{day.month}
                                     </div>
                                   </div>
 
                                   {/* Time Slots */}
-                                  <div className="p-4 md:p-5 space-y-2.5 max-h-80 overflow-y-auto">
+                                  <div className="p-4 space-y-2 max-h-72 overflow-y-auto scrollbar-hide">
                                     {day.slots.length === 0 ? (
                                       <div className="text-center py-8 text-sm text-slate-400">
                                         {language === 'ar' ? 'لا توجد مواعيد' : 'No slots'}
@@ -706,15 +696,15 @@ const DoctorProfile = () => {
                                                 setSelectedSlot(slot);
                                                 setSelectedDate(day.date);
                                               }}
-                                              className={`w-full py-3 md:py-3.5 px-4 rounded-xl text-base md:text-lg font-semibold transition-all ${
+                                              className={`w-full py-2.5 px-4 rounded-lg text-base font-medium transition-all ${
                                                 isBooked
                                                   ? 'bg-slate-100 text-slate-400 cursor-not-allowed line-through'
                                                   : isSelected
-                                                    ? 'bg-blue-600 text-white shadow-lg scale-105'
-                                                    : 'bg-slate-50 hover:bg-blue-50 hover:text-blue-600 hover:shadow-md'
+                                                    ? 'bg-blue-600 text-white shadow-md'
+                                                    : 'bg-slate-50 hover:bg-blue-50 hover:text-blue-600 border border-slate-200'
                                               }`}
                                             >
-                                              {slot}
+                                              {slot} {language === 'ar' ? 'م' : ''}
                                             </button>
                                           );
                                         })}
@@ -723,15 +713,15 @@ const DoctorProfile = () => {
                                         {hasMore && expandedDay !== day.date && (
                                           <button
                                             onClick={() => setExpandedDay(day.date)}
-                                            className="w-full py-2.5 text-sm md:text-base text-blue-600 hover:text-blue-700 font-bold hover:bg-blue-50 rounded-lg transition-colors"
+                                            className="w-full py-2 text-sm text-blue-600 hover:text-blue-700 font-bold hover:bg-blue-50 rounded-lg transition-colors"
                                           >
-                                            {language === 'ar' ? 'المزيد...' : 'More...'}
+                                            {language === 'ar' ? 'المزيد' : 'More'}
                                           </button>
                                         )}
                                         {expandedDay === day.date && (
                                           <button
                                             onClick={() => setExpandedDay(null)}
-                                            className="w-full py-2.5 text-sm md:text-base text-slate-500 hover:text-slate-700 font-bold hover:bg-slate-50 rounded-lg transition-colors"
+                                            className="w-full py-2 text-sm text-slate-500 hover:text-slate-700 font-bold hover:bg-slate-50 rounded-lg transition-colors"
                                           >
                                             {language === 'ar' ? 'أقل' : 'Less'}
                                           </button>
@@ -742,7 +732,7 @@ const DoctorProfile = () => {
 
                                   {/* Book Button */}
                                   {day.slots.length > 0 && (
-                                    <div className="p-4 md:p-5 pt-0">
+                                    <div className="p-4 pt-0">
                                       <button
                                         onClick={() => {
                                           if (!selectedSlot || selectedDate !== day.date) {
@@ -750,7 +740,6 @@ const DoctorProfile = () => {
                                             return;
                                           }
                                           setShowBookingForm(true);
-                                          // Scroll to booking form after a short delay to ensure it's rendered
                                           setTimeout(() => {
                                             const formElement = document.getElementById('booking-form');
                                             if (formElement) {
@@ -759,7 +748,7 @@ const DoctorProfile = () => {
                                           }, 100);
                                         }}
                                         disabled={selectedDate !== day.date || !selectedSlot}
-                                        className="w-full py-3.5 md:py-4 rounded-xl bg-gradient-to-r from-red-600 to-red-700 text-white font-bold text-base md:text-lg hover:from-red-700 hover:to-red-800 transition-all shadow-lg hover:shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:from-red-600 disabled:hover:to-red-700"
+                                        className="w-full py-3 rounded-lg bg-red-600 text-white font-bold text-base hover:bg-red-700 transition-colors shadow-md disabled:opacity-30 disabled:cursor-not-allowed"
                                       >
                                         {language === 'ar' ? 'احجز' : 'Book'}
                                       </button>

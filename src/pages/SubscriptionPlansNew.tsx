@@ -28,6 +28,8 @@ interface SubscriptionPlan {
   nameAr: string;
   nameEn: string;
   color: string;
+  featuresAr?: string[]; // ميزات الباقة بالعربي
+  featuresEn?: string[]; // ميزات الباقة بالإنجليزي
   pricingOptions: PricingOption[];
   badgeType: 'none' | 'blue' | 'gold'; // نوع التوثيق
   status: 'active' | 'inactive';
@@ -47,6 +49,8 @@ const SubscriptionPlansNew = () => {
     nameAr: '',
     nameEn: '',
     color: '#ec4899',
+    featuresAr: [],
+    featuresEn: [],
     pricingOptions: [],
     badgeType: 'none',
     status: 'active',
@@ -58,6 +62,10 @@ const SubscriptionPlansNew = () => {
     durationLabel: '',
     price: 0
   });
+
+  // Temporary feature being added
+  const [tempFeatureAr, setTempFeatureAr] = useState('');
+  const [tempFeatureEn, setTempFeatureEn] = useState('');
 
   const durationOptions = [
     { value: 30, labelAr: 'شهر واحد', labelEn: '1 Month' },
@@ -120,6 +128,31 @@ const SubscriptionPlansNew = () => {
     setFormData({ ...formData, pricingOptions: updated });
   };
 
+  // Feature management functions
+  const handleAddFeature = () => {
+    if (!tempFeatureAr.trim() || !tempFeatureEn.trim()) {
+      alert(language === 'ar' ? 'الرجاء إدخال الميزة بالعربي والإنجليزي' : 'Please enter feature in both languages');
+      return;
+    }
+
+    setFormData({
+      ...formData,
+      featuresAr: [...(formData.featuresAr || []), tempFeatureAr.trim()],
+      featuresEn: [...(formData.featuresEn || []), tempFeatureEn.trim()]
+    });
+
+    setTempFeatureAr('');
+    setTempFeatureEn('');
+  };
+
+  const handleRemoveFeature = (index: number) => {
+    const updatedAr = [...(formData.featuresAr || [])];
+    const updatedEn = [...(formData.featuresEn || [])];
+    updatedAr.splice(index, 1);
+    updatedEn.splice(index, 1);
+    setFormData({ ...formData, featuresAr: updatedAr, featuresEn: updatedEn });
+  };
+
   const handleSave = async () => {
     try {
       if (!formData.nameAr || !formData.nameEn) {
@@ -136,6 +169,8 @@ const SubscriptionPlansNew = () => {
         nameAr: formData.nameAr,
         nameEn: formData.nameEn,
         color: formData.color || '#ec4899',
+        featuresAr: formData.featuresAr || [],
+        featuresEn: formData.featuresEn || [],
         pricingOptions: formData.pricingOptions,
         badgeType: formData.badgeType || 'none',
         status: formData.status || 'active',
@@ -185,6 +220,8 @@ const SubscriptionPlansNew = () => {
       nameAr: '',
       nameEn: '',
       color: '#ec4899',
+      featuresAr: [],
+      featuresEn: [],
       pricingOptions: [],
       badgeType: 'none',
       status: 'active',
@@ -396,6 +433,81 @@ const SubscriptionPlansNew = () => {
                         <button
                           onClick={() => handleRemovePricingOption(index)}
                           className="p-2 hover:bg-red-100 text-red-600 rounded-lg transition-colors"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* 3.5️⃣ ميزات الباقة */}
+              <div className="border-2 border-slate-200 rounded-xl p-6">
+                <h4 className="text-lg font-bold mb-4">
+                  {language === 'ar' ? 'ميزات الباقة' : 'Plan Features'}
+                </h4>
+
+                {/* Add New Feature */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-600 mb-2">
+                      {language === 'ar' ? 'الميزة (عربي)' : 'Feature (Arabic)'}
+                    </label>
+                    <input
+                      type="text"
+                      value={tempFeatureAr}
+                      onChange={(e) => setTempFeatureAr(e.target.value)}
+                      className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 focus:border-blue-500 outline-none"
+                      placeholder={language === 'ar' ? 'مثال: ظهور في نتائج البحث الأولى' : 'Example: Appear in top search results'}
+                      onKeyPress={(e) => e.key === 'Enter' && handleAddFeature()}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-slate-600 mb-2">
+                      {language === 'ar' ? 'الميزة (إنجليزي)' : 'Feature (English)'}
+                    </label>
+                    <input
+                      type="text"
+                      value={tempFeatureEn}
+                      onChange={(e) => setTempFeatureEn(e.target.value)}
+                      className="w-full px-4 py-3 rounded-lg border-2 border-slate-200 focus:border-blue-500 outline-none"
+                      placeholder="Appear in top search results"
+                      onKeyPress={(e) => e.key === 'Enter' && handleAddFeature()}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleAddFeature}
+                  className="w-full py-3 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 mb-4"
+                >
+                  <Plus size={18} />
+                  {language === 'ar' ? 'إضافة ميزة' : 'Add Feature'}
+                </button>
+
+                {/* Display Added Features */}
+                {formData.featuresAr && formData.featuresAr.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-slate-600 mb-2">
+                      {language === 'ar' ? 'الميزات المضافة:' : 'Added Features:'}
+                    </p>
+                    {formData.featuresAr.map((featureAr, index) => (
+                      <div key={index} className="flex items-start justify-between bg-slate-50 p-4 rounded-lg">
+                        <div className="flex-1">
+                          <div className="flex items-start gap-2 mb-1" dir="rtl">
+                            <span className="font-medium text-slate-900">{featureAr}</span>
+                            <BadgeCheck size={18} className="text-green-600 mt-0.5 flex-shrink-0" />
+                          </div>
+                          <div className="flex items-start gap-2 text-sm text-slate-600" dir="ltr">
+                            <BadgeCheck size={16} className="text-green-500 mt-0.5 flex-shrink-0 opacity-50" />
+                            <span>{formData.featuresEn?.[index]}</span>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleRemoveFeature(index)}
+                          className="p-2 hover:bg-red-100 text-red-600 rounded-lg transition-colors flex-shrink-0"
                         >
                           <Trash2 size={18} />
                         </button>

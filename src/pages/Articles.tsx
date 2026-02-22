@@ -1,17 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { getAllArticles, getFeaturedArticles, Article } from '@/services/articleService';
+import { getAllArticles, Article } from '@/services/articleService';
 import { getSpecializations } from '@/services/firebaseService';
 import ArticleCard from '@/components/ArticleCard';
 import Layout from '@/components/Layout';
 import BackButton from '@/components/BackButton';
-import { Search, SlidersHorizontal, X, BookOpen, Star } from 'lucide-react';
+import { Search, SlidersHorizontal, X, BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const Articles = () => {
   const { t, language } = useLanguage();
   const [articles, setArticles] = useState<Article[]>([]);
-  const [featuredArticles, setFeaturedArticles] = useState<Article[]>([]);
   const [specializations, setSpecializations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -26,14 +25,12 @@ const Articles = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [articlesData, featuredData, specializationsData] = await Promise.all([
+      const [articlesData, specializationsData] = await Promise.all([
         getAllArticles(),
-        getFeaturedArticles(3),
         getSpecializations()
       ]);
       
       setArticles(articlesData);
-      setFeaturedArticles(featuredData);
       setSpecializations(specializationsData);
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -85,7 +82,7 @@ const Articles = () => {
   return (
     <Layout>
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50/30 pb-20">
-        <div className="container mx-auto px-4 py-8">
+        <div className="container mx-auto px-4 py-8 max-w-[1600px]">
           {/* Back Button */}
           <div className="mb-6">
             <BackButton variant="minimal" />
@@ -145,40 +142,9 @@ const Articles = () => {
             </div>
           </motion.div>
 
-          {/* Featured Articles Section */}
-          {featuredArticles.length > 0 && !searchQuery && !selectedSpecialization && (
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="mb-12"
-            >
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg">
-                  <Star size={20} className="text-white" fill="currentColor" />
-                </div>
-                <h2 className="text-3xl font-black text-slate-900">
-                  {language === 'ar' ? 'مقالات مميزة' : 'Featured Articles'}
-                </h2>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {featuredArticles.map((article, i) => (
-                  <motion.div
-                    key={article.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.1 }}
-                  >
-                    <ArticleCard article={article} featured />
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
           <div className="flex gap-6">
             {/* Sidebar Filters - Modern Design */}
-            <aside className={`${showFilters ? 'block' : 'hidden'} md:block w-full md:w-72 shrink-0`}>
+            <aside className={`${showFilters ? 'block' : 'hidden'} md:block w-full md:w-56 shrink-0`}>
               <div className="bg-white rounded-2xl border-2 border-slate-200 p-6 space-y-6 sticky top-24 shadow-sm">
                 <div className="flex items-center justify-between">
                   <h3 className="font-bold text-slate-900 text-lg">{language === 'ar' ? 'الفلاتر' : 'Filters'}</h3>
@@ -259,7 +225,7 @@ const Articles = () => {
               </p>
               
               {sortedArticles.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {sortedArticles.map((article, i) => (
                     <motion.div
                       key={article.id}
@@ -267,7 +233,7 @@ const Articles = () => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.05 }}
                     >
-                      <ArticleCard article={article} />
+                      <ArticleCard article={article} showDoctorName={false} />
                     </motion.div>
                   ))}
                 </div>

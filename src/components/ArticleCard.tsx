@@ -9,9 +9,10 @@ import { ar, enUS } from 'date-fns/locale';
 interface ArticleCardProps {
   article: Article;
   featured?: boolean;
+  showDoctorName?: boolean;
 }
 
-const ArticleCard = ({ article, featured = false }: ArticleCardProps) => {
+const ArticleCard = ({ article, featured = false, showDoctorName = true }: ArticleCardProps) => {
   const { language, t } = useLanguage();
   
   // Specialization translations
@@ -77,15 +78,15 @@ const ArticleCard = ({ article, featured = false }: ArticleCardProps) => {
           <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           
           {/* Featured Badge */}
-          <div className="absolute top-4 start-4 z-20">
-            <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 text-white rounded-full text-xs font-bold shadow-lg animate-pulse">
-              <Star size={16} fill="currentColor" className="animate-spin-slow" />
+          <div className="absolute top-5 start-5 z-20">
+            <div className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 text-white rounded-full text-sm font-bold shadow-lg animate-pulse">
+              <Star size={18} fill="currentColor" className="animate-spin-slow" />
               <span className="uppercase tracking-wide">{t('articles.featured')}</span>
             </div>
           </div>
 
           {/* Cover Image with Overlay */}
-          <div className="relative h-72 overflow-hidden">
+          <div className="relative h-80 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10" />
             <img
               src={article.coverImage}
@@ -95,8 +96,8 @@ const ArticleCard = ({ article, featured = false }: ArticleCardProps) => {
             
             {/* Floating Specialization Badge on Image */}
             {specializationName && (
-              <div className="absolute bottom-4 start-4 z-20">
-                <span className="inline-block px-4 py-2 bg-white/95 backdrop-blur-md text-blue-600 rounded-full text-sm font-bold shadow-lg">
+              <div className="absolute bottom-5 start-5 z-20">
+                <span className="inline-block px-5 py-2.5 bg-white/95 backdrop-blur-md text-blue-600 rounded-full text-base font-bold shadow-lg">
                   {specializationName}
                 </span>
               </div>
@@ -104,44 +105,44 @@ const ArticleCard = ({ article, featured = false }: ArticleCardProps) => {
           </div>
 
           {/* Content */}
-          <div className="relative p-6 z-10">
+          <div className="relative p-7 z-10">
             {/* Title */}
-            <h3 className="text-2xl font-black text-slate-900 mb-3 line-clamp-2 group-hover:text-blue-600 transition-colors leading-tight">
+            <h3 className="text-2xl md:text-3xl font-black text-slate-900 mb-4 line-clamp-2 group-hover:text-blue-600 transition-colors leading-tight">
               {title}
             </h3>
 
             {/* Excerpt */}
-            <p className="text-slate-600 text-base mb-5 line-clamp-3 leading-relaxed">
+            <p className="text-slate-600 text-base md:text-lg mb-6 line-clamp-3 leading-relaxed">
               {excerpt}
             </p>
 
             {/* Meta Info */}
-            <div className="flex items-center justify-between pt-4 border-t-2 border-slate-100">
-              <div className="flex items-center gap-4 text-sm text-slate-600">
-                {doctorName && (
+            <div className="flex items-center justify-between pt-5 border-t-2 border-slate-100">
+              <div className="flex items-center gap-4 text-sm md:text-base text-slate-600">
+                {showDoctorName && doctorName && (
                   <div className="flex items-center gap-2 font-medium">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-                      <User size={16} className="text-white" />
+                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                      <User size={18} className="text-white" />
                     </div>
                     <span>{doctorName}</span>
                   </div>
                 )}
                 <div className="flex items-center gap-2">
-                  <Calendar size={16} className="text-blue-500" />
+                  <Calendar size={18} className="text-blue-500" />
                   <span>{formattedDate}</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-full text-sm font-semibold text-slate-700">
-                <Eye size={16} />
+              <div className="flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-full text-sm md:text-base font-semibold text-slate-700">
+                <Eye size={18} />
                 <span>{article.views || 0}</span>
               </div>
             </div>
 
             {/* Read More Button */}
-            <div className="mt-4">
-              <div className="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-bold text-sm group-hover:shadow-lg group-hover:scale-105 transition-all">
+            <div className="mt-5">
+              <div className="flex items-center justify-center gap-2 px-7 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-bold text-base group-hover:shadow-lg group-hover:scale-105 transition-all">
                 <span>{t('articles.readMore')}</span>
-                <ArrowRight size={18} className={`group-hover:translate-x-1 transition-transform ${language === 'ar' ? 'rotate-180' : ''}`} />
+                <ArrowRight size={20} className={`group-hover:translate-x-1 transition-transform ${language === 'ar' ? 'rotate-180' : ''}`} />
               </div>
             </div>
           </div>
@@ -153,32 +154,32 @@ const ArticleCard = ({ article, featured = false }: ArticleCardProps) => {
   return (
     <Link to={`/articles/${article.id}`}>
       <motion.div
-        whileHover={{ y: -6 }}
-        className="group relative bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-500 overflow-hidden border border-slate-200 hover:border-blue-300 h-full flex flex-col"
+        whileHover={{ y: -8, scale: 1.02 }}
+        className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden border border-slate-200 hover:border-blue-400 h-full flex flex-col"
       >
-        {/* Cover Image */}
-        <div className="relative h-52 overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200">
+        {/* Cover Image with Overlay */}
+        <div className="relative h-56 overflow-hidden">
           <img
             src={article.coverImage}
             alt={title}
-            className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-110"
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
           
           {/* Specialization Badge */}
           {specializationName && (
-            <div className="absolute top-3 start-3">
-              <span className="inline-block px-3 py-1.5 bg-white/95 backdrop-blur-sm text-blue-600 rounded-lg text-xs font-bold shadow-md">
+            <div className="absolute top-4 end-4">
+              <span className="inline-block px-4 py-2 bg-blue-600/90 backdrop-blur-sm text-white rounded-lg text-xs font-bold shadow-lg">
                 {specializationName}
               </span>
             </div>
           )}
         </div>
 
-        {/* Content */}
+        {/* Content Section */}
         <div className="p-5 flex-1 flex flex-col">
           {/* Title */}
-          <h3 className="text-lg font-bold text-slate-900 mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors leading-snug">
+          <h3 className="text-lg font-bold text-slate-900 mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors leading-snug min-h-[3.5rem]">
             {title}
           </h3>
 
@@ -188,25 +189,28 @@ const ArticleCard = ({ article, featured = false }: ArticleCardProps) => {
           </p>
 
           {/* Footer */}
-          <div className="flex items-center justify-between pt-3 border-t border-slate-100 mt-auto">
-            <div className="flex items-center gap-3 text-xs text-slate-500">
-              {doctorName && (
-                <div className="flex items-center gap-1.5 font-medium">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
-                    <User size={12} className="text-white" />
+          <div className="pt-4 border-t border-slate-100 space-y-3">
+            {/* Author & Views Row */}
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              {showDoctorName && doctorName && (
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                    <User size={14} className="text-white" />
                   </div>
-                  <span className="line-clamp-1 max-w-[100px]">{doctorName}</span>
+                  <span className="font-medium text-slate-700 truncate max-w-[120px]">{doctorName}</span>
                 </div>
               )}
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <Eye size={14} className="text-slate-400" />
-                <span>{article.views || 0}</span>
+                <span className="font-medium">{article.views || 0}</span>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 text-blue-600 font-bold text-sm group-hover:gap-2.5 transition-all">
+
+            {/* Read More Button */}
+            <button className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg font-bold text-sm group-hover:from-blue-700 group-hover:to-blue-800 transition-all shadow-md hover:shadow-lg">
               <span>{t('articles.readMore')}</span>
-              <ArrowRight size={16} className={language === 'ar' ? 'rotate-180' : ''} />
-            </div>
+              <ArrowRight size={16} className={`transition-transform group-hover:translate-x-1 ${language === 'ar' ? 'rotate-180' : ''}`} />
+            </button>
           </div>
         </div>
       </motion.div>

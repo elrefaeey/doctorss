@@ -307,10 +307,7 @@ const DoctorSearch = () => {
 
           {/* Results */}
           <div className="flex-1">
-            <div className="flex items-center justify-between mb-6">
-              <p className="text-sm font-bold text-slate-600">
-                <span className="text-2xl font-black text-slate-900">{filtered.length}</span> {language === 'ar' ? 'نتيجة بحث' : 'search results'}
-              </p>
+            <div className="mb-6">
             </div>
             {filtered.length > 0 ? (
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">

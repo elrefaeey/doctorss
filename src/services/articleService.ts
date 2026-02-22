@@ -205,16 +205,33 @@ export const getAllArticlesAdmin = async (): Promise<Article[]> => {
 // Get featured articles
 export const getFeaturedArticles = async (limitCount: number = 3): Promise<Article[]> => {
   try {
-    // Simple query without orderBy to avoid index requirement
-    const q = query(
+    // First try to get featured articles
+    const featuredQuery = query(
       collection(db, ARTICLES_COLLECTION),
       where('status', '==', 'published'),
       where('isFeatured', '==', true)
     );
-    const snapshot = await getDocs(q);
-    const articles = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Article));
+    const featuredSnapshot = await getDocs(featuredQuery);
     
-    // Sort in memory and limit
+    if (featuredSnapshot.docs.length > 0) {
+      const articles = featuredSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Article));
+      return articles
+        .sort((a, b) => {
+          const aTime = a.publishedAt?.seconds || a.createdAt?.seconds || 0;
+          const bTime = b.publishedAt?.seconds || b.createdAt?.seconds || 0;
+          return bTime - aTime;
+        })
+        .slice(0, limitCount);
+    }
+    
+    // If no featured articles, get latest published articles
+    const allQuery = query(
+      collection(db, ARTICLES_COLLECTION),
+      where('status', '==', 'published')
+    );
+    const allSnapshot = await getDocs(allQuery);
+    const articles = allSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Article));
+    
     return articles
       .sort((a, b) => {
         const aTime = a.publishedAt?.seconds || a.createdAt?.seconds || 0;
@@ -224,7 +241,7 @@ export const getFeaturedArticles = async (limitCount: number = 3): Promise<Artic
       .slice(0, limitCount);
   } catch (error) {
     console.error('Error getting featured articles:', error);
-    throw error;
+    return []; // Return empty array instead of throwing
   }
 };
 
